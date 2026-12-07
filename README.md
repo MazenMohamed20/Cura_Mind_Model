@@ -1,159 +1,91 @@
-# 🧠 Cura Mind AI Server
+# CuraMind API
 
-Advanced AI assistant API powered by GGUF models using `llama-cpp-python` + `aiohttp`.
+An LLM chatbot API for health, nutrition and calorie questions in Arabic and English, served with `aiohttp` and a local GGUF model.
 
-Supports:
-- Arabic & English
-- Nutrition analysis
-- Recipes
-- Comparisons
-- Step-by-step guides
-- Health & wellness responses
-- Lightweight local inference
+CuraMind is a conversational assistant: you send a question, it answers in the same language. It does one thing, a single prompt to a language model per request. There is **no retrieval or RAG pipeline, no vector database, and no agent or tool-calling workflow** in this repository.
 
----
+This is the local-model version, which runs a GGUF model through `llama-cpp-python`. A Gemini-backed variant of the same API lives in [AI_Model](https://github.com/MazenMohamed20/AI_Model).
 
-# ✨ Features
+## What it does
 
-- ⚡ Fast GGUF inference
-- 🌍 Automatic Arabic / English detection
-- 🧠 Smart question classification
-- 🛡 Rate limiting
-- 🔒 Prompt sanitization
-- 📊 Health monitoring endpoint
-- 🚀 Ready for Render & Hugging Face
+For each `POST /ask` request the server:
 
----
+1. Rate-limits by client IP (10 requests per rolling 60 seconds) and rejects questions over 600 characters.
+2. Strips chat-template control tokens from the input (basic prompt-injection hygiene).
+3. Detects whether the question is Arabic or English.
+4. Classifies it with keyword rules into one of six types: `nutrition`, `recipe`, `steps`, `compare`, `yesno` or `general`.
+5. Builds a prompt with a system message and a format instruction for that type, for example a markdown table with a total row for nutrition questions, or numbered steps for how-to questions.
+6. Runs the model (one inference at a time) with a 90-second timeout, cleans the output, and returns it with the type, language and latency.
 
-# 📦 Model
+The system prompt tells the model to recommend a qualified professional for questions about medication, dosages or mental-health crises. Answers are model output and can be wrong. This is not medical advice.
 
-Model used:
+## API
 
-```txt
-MazenMohamed10/Cura_Mind_Model
+### `POST /ask`
+
+```json
+{ "question": "How many calories are in 2 eggs?" }
 ```
-
-Automatically downloaded from Hugging Face Hub.
-
----
-
-# 🚀 Installation
-
-## Clone repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
-cd YOUR_REPO
-```
-
----
-
-## Install requirements
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# ▶️ Run
-
-```bash
-python app.py
-```
-
-Server will run on:
-
-```txt
-http://localhost:8001
-```
-
----
-
-# 📡 API Endpoints
-
-## POST `/ask`
-
-### Request
 
 ```json
 {
-  "question": "How many calories are in 2 eggs?"
-}
-```
-
-### Response
-
-```json
-{
-  "response": "Answer here...",
+  "response": "...",
   "type": "nutrition",
   "lang": "english",
   "time_ms": 1200
 }
 ```
 
----
+Errors: `400` for invalid JSON, an empty question or one that is too long; `429` when rate limited; `504` on timeout; `500` on inference failure.
 
-## GET `/health`
+### `GET /health`
 
-### Response
+Returns `status`, `model_loaded`, `model`, `ctx`, `threads`, `timeout`, `uptime_sec` and, when `psutil` is installed, `memory_mb`. It responds `503` if the model failed to load.
 
-```json
-{
-  "status": "ok",
-  "model_loaded": true,
-  "ctx": 1024,
-  "threads": 4
-}
+The response shapes above are taken from the code. `time_ms` and the example values are illustrative.
+
+## Model
+
+At startup the app downloads `model.gguf` from the Hugging Face repository `MazenMohamed10/Cura_Mind_Model` into `/tmp` and loads it with `llama-cpp-python` (context 1,024, 4 threads, batch 128). The repository does not state which base model or training data the GGUF file contains, and no evaluation of answer quality is included.
+
+## Stack
+
+Python, aiohttp, llama-cpp-python, huggingface-hub, psutil.
+
+## Repository layout
+
+```
+app.py              the whole service
+requirements.txt    pinned dependencies
+.github/            dependabot configuration
 ```
 
----
+## Run it locally
 
-# 🌍 Language Support
-
-- Arabic question → Arabic answer
-- English question → English answer
-
----
-
-# ⚙️ Configuration
-
-You can edit settings inside `app.py`:
-
-```python
-PORT = 8001
-MAX_TOKENS = 400
-N_THREADS = 4
-N_CTX = 1024
-N_BATCH = 128
-TIMEOUT_SEC = 90
-RATE_LIMIT = 10
+```bash
+git clone https://github.com/MazenMohamed20/Cura_Mind_Model.git
+cd Cura_Mind_Model
+pip install -r requirements.txt
+python app.py
 ```
 
----
+The first start downloads the model, so it needs internet access and enough disk and RAM for the GGUF file. The server listens on `http://localhost:8001`.
 
-# 🛡 Security
+```bash
+curl -X POST http://localhost:8001/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How many calories are in 2 eggs?"}'
+```
 
-Includes:
-- Prompt injection sanitization
-- Request size limiting
-- Timeout handling
-- Async queue protection
-- IP rate limiting
+Settings (`PORT`, `MAX_TOKENS`, `N_THREADS`, `N_CTX`, `N_BATCH`, `TIMEOUT_SEC`, `RATE_LIMIT`) are constants near the top of `app.py`. Set `LLAMA_USE_MLOCK=1` to lock the model in memory on hosts that allow it.
 
----
+## Limitations
 
-# ☁️ Deployment
+- Answers come from a small local model with no source grounding, so facts, calorie counts and medical content need checking.
+- One request is processed at a time; others queue.
+- CORS is open to all origins and there is no authentication.
+- Question classification is keyword-based.
 
-Compatible with:
-- Render
-- Hugging Face Spaces
-- Railway
-- VPS
+## Author
 
----
-
-# 👨‍💻 Author
-
-Mazen Mohamed Fayez
+Mazen Mohamed Fayez, [@MazenMohamed20](https://github.com/MazenMohamed20)
