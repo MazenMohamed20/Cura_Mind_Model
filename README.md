@@ -62,7 +62,7 @@ Python, aiohttp, llama-cpp-python, huggingface-hub, psutil.
 app.py                     the local GGUF service
 requirements.txt           pinned dependencies
 gemini-version/oo.py       the Gemini version of the same service
-.github/            dependabot configuration
+.github/                   dependabot configuration
 ```
 
 ## Run it locally
@@ -94,6 +94,7 @@ Settings (`PORT`, `MAX_TOKENS`, `N_THREADS`, `N_CTX`, `N_BATCH`, `TIMEOUT_SEC`, 
 ## Author
 
 Mazen Mohamed Fayez, [@MazenMohamed20](https://github.com/MazenMohamed20)
+
 
 
 
