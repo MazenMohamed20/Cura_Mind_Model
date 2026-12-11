@@ -59,8 +59,9 @@ Python, aiohttp, llama-cpp-python, huggingface-hub, psutil.
 ## Repository layout
 
 ```
-app.py              the whole service
-requirements.txt    pinned dependencies
+app.py                     the local GGUF service
+requirements.txt           pinned dependencies
+gemini-version/oo.py       the Gemini version of the same service
 .github/            dependabot configuration
 ```
 
@@ -93,5 +94,6 @@ Settings (`PORT`, `MAX_TOKENS`, `N_THREADS`, `N_CTX`, `N_BATCH`, `TIMEOUT_SEC`, 
 ## Author
 
 Mazen Mohamed Fayez, [@MazenMohamed20](https://github.com/MazenMohamed20)
+
 
 
