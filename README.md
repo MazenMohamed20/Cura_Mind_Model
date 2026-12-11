@@ -8,7 +8,7 @@ An LLM chatbot API for health, nutrition and calorie questions in Arabic and Eng
 
 CuraMind is a conversational assistant: you send a question, it answers in the same language. It does one thing, a single prompt to a language model per request. There is **no retrieval or RAG pipeline, no vector database, and no agent or tool-calling workflow** in this repository.
 
-This is the local-model version, which runs a GGUF model through `llama-cpp-python`. A Gemini-backed variant of the same API lives in [AI_Model](https://github.com/MazenMohamed20/AI_Model).
+This is the local-model version, which runs a GGUF model through `llama-cpp-python`. A Gemini-backed variant of the same API lives in `gemini-version/`.
 
 ## What it does
 
