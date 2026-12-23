@@ -1,0 +1,23 @@
+# A red run here means the pure logic broke: language detection, the question
+# classifier, the prompt template, the rate limiter or the response cleaner.
+# The model itself is stubbed, so a red run is never "the model got worse".
+# See tests/README.md.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install aiohttp pytest
+      - name: Run the tests
+        run: python -m pytest tests -q
