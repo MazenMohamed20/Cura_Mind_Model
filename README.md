@@ -62,7 +62,8 @@ Python, aiohttp, llama-cpp-python, huggingface-hub, psutil.
 app.py                     the local GGUF service
 requirements.txt           pinned dependencies
 gemini-version/oo.py       the Gemini version of the same service
-.github/                   dependabot configuration
+tests/                     the test suite, no model needed (see tests/README.md)
+.github/                   dependabot and the test workflow
 ```
 
 ## Run it locally
@@ -83,6 +84,17 @@ curl -X POST http://localhost:8001/ask \
 ```
 
 Settings (`PORT`, `MAX_TOKENS`, `N_THREADS`, `N_CTX`, `N_BATCH`, `TIMEOUT_SEC`, `RATE_LIMIT`) are constants near the top of `app.py`. Set `LLAMA_USE_MLOCK=1` to lock the model in memory on hosts that allow it.
+
+## Tests
+
+```bash
+pip install aiohttp pytest
+python -m pytest tests -q
+```
+
+37 tests over the logic that does not need the model: language detection, the keyword classifier that picks a response shape, the prompt template, the rate limiter and the response cleaner. `tests/conftest.py` stubs the GGUF download and the model object, so the suite needs no weights, no GPU and no network, and runs in a fraction of a second.
+
+`.github/workflows/tests.yml` runs the same command on every push and pull request. `tests/README.md` says what each file pins and what a red run means.
 
 ## Limitations
 
